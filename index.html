@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Kirana Inventory Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF3E6;
+    --paper-deep:#F1E6D0;
+    --card:#FFFDF8;
+    --ink:#2B2119;
+    --ink-soft:#5C5044;
+    --red:#8C2F39;
+    --red-deep:#6C232B;
+    --gold:#B4863C;
+    --line:#DACBA6;
+    --line-soft:#E8DDC2;
+    --danger:#A2453F;
+    --shadow: 0 1px 2px rgba(43,33,25,0.06), 0 8px 24px -12px rgba(43,33,25,0.25);
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, #F5EBD6 0%, transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+  }
+
+  .app{
+    max-width:560px;
+    margin:0 auto;
+    padding:20px 16px 8px;
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:20px 18px;
+    background:linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    color:#F6E9D8;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .masthead::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:150px; height:150px;
+    border:1px solid rgba(246,233,216,0.15);
+    border-radius:50%;
+  }
+  .stamp{
+    flex:0 0 auto;
+    width:60px;height:60px;
+    border-radius:50%;
+    border:2px solid #E9CFA0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(246,233,216,0.06);
+    transform:rotate(-6deg);
+  }
+  .stamp svg{width:30px;height:30px;stroke:#F0DDBA;}
+  .masthead-text{position:relative; z-index:1;}
+  .eyebrow{
+    margin:0 0 2px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:#E9CFA0;
+  }
+  .masthead h1{
+    margin:0 0 4px;
+    font-family:'Rokkitt', serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.01em;
+    color:#FBF1E2;
+  }
+  .masthead .subtitle{
+    margin:0;
+    font-size:12.5px;
+    color:#EAD9C0;
+  }
+
+  /* ---------- Input card ---------- */
+  .input-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px;
+    margin-bottom:16px;
+    border:1px solid var(--line-soft);
+  }
+  #add-form{
+    display:flex;
+    gap:10px;
+  }
+  #item-input{
+    flex:1;
+    min-width:0;
+    padding:14px 14px;
+    font-size:16px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+  }
+  #item-input:focus{
+    outline:none;
+    border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(140,47,57,0.12);
+  }
+  #item-input::placeholder{color:#A69885;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    border-radius:10px;
+    border:1.5px solid transparent;
+    padding:12px 16px;
+    cursor:pointer;
+    transition:transform .08s ease, background .15s ease, box-shadow .15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:var(--red);
+    color:#FBF1E2;
+  }
+  .btn-primary:hover{background:var(--red-deep);}
+  .btn-outline{
+    background:transparent;
+    color:var(--red);
+    border-color:var(--red);
+  }
+  .btn-outline:hover{background:rgba(140,47,57,0.06);}
+  .btn-danger-outline{
+    background:transparent;
+    color:var(--danger);
+    border-color:var(--danger);
+  }
+  .btn-danger-outline:hover{background:rgba(162,69,63,0.08);}
+  .btn-danger{
+    background:var(--danger);
+    color:#FBF1E2;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border-color:var(--line);
+  }
+  .btn.full{width:100%; margin-top:8px;}
+
+  /* ---------- List card ---------- */
+  .list-card{
+    background:
+      repeating-linear-gradient(var(--card) 0px, var(--card) 43px, var(--line-soft) 44px);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:6px 16px 10px;
+    border:1px solid var(--line-soft);
+    margin-bottom:16px;
+  }
+  .list-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 2px 8px;
+  }
+  .list-header h2{
+    margin:0;
+    font-family:'Rokkitt', serif;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .count-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--red-deep);
+    background:#F1DEC7;
+    border:1px solid #E4C79E;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+
+  .ledger-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .ledger-row{
+    display:flex;
+    align-items:center;
+    height:44px;
+    gap:6px;
+  }
+  .serial{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--gold);
+    width:26px;
+    flex:0 0 auto;
+  }
+  .item-name{
+    font-size:15px;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:52%;
+  }
+  .edit-input{
+    font-size:15px;
+    font-family:'Work Sans', sans-serif;
+    border:none;
+    border-bottom:1.5px solid var(--red);
+    background:transparent;
+    color:var(--ink);
+    padding:2px 2px;
+    max-width:52%;
+  }
+  .edit-input:focus{outline:none;}
+  .leader{
+    flex:1;
+    border-bottom:1px dotted var(--line);
+    height:1px;
+    margin:0 4px;
+    align-self:center;
+  }
+  .row-actions{
+    display:flex;
+    gap:2px;
+    flex:0 0 auto;
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px;
+    color:var(--ink-soft);
+  }
+  .icon-btn:hover{background:var(--paper-deep);}
+  .icon-btn.delete:hover{color:var(--danger); background:rgba(162,69,63,0.1);}
+  .icon-btn.edit:hover{color:var(--red); background:rgba(140,47,57,0.08);}
+  .icon-btn svg{width:16px;height:16px;stroke:currentColor; fill:none; stroke-width:1.8;}
+
+  .empty-state{
+    display:none;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    padding:24px 12px 18px;
+    line-height:1.5;
+  }
+  .list-card.is-empty .empty-state{display:block;}
+  .list-card.is-empty .list-header{display:none;}
+  .list-card.is-empty{background:var(--card);}
+
+  /* ---------- Bottom actions ---------- */
+  .bottom-actions{
+    display:flex;
+    gap:10px;
+  }
+  .bottom-actions .btn{flex:1;}
+
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(43,33,25,0.45);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+    padding:0;
+  }
+  .overlay.hidden{display:none;}
+  .action-sheet{
+    background:var(--card);
+    width:100%;
+    max-width:560px;
+    border-radius:18px 18px 0 0;
+    padding:20px 18px 24px;
+    box-shadow:0 -8px 24px rgba(43,33,25,0.2);
+  }
+  .action-sheet h3{
+    margin:0 0 14px;
+    font-family:'Rokkitt', serif;
+    font-size:17px;
+    color:var(--ink);
+  }
+  .confirm-box{
+    background:var(--card);
+    width:calc(100% - 40px);
+    max-width:400px;
+    margin:auto;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 12px 30px rgba(43,33,25,0.3);
+  }
+  .overlay:has(.confirm-box){align-items:center;}
+  .confirm-box h3{
+    margin:0 0 8px;
+    font-family:'Rokkitt', serif;
+    font-size:17px;
+  }
+  .confirm-box p{
+    margin:0 0 16px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .confirm-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  /* ---------- Printable sheet (offscreen; shown only for capture / print) ---------- */
+  .print-sheet{
+    position:fixed;
+    top:0; left:-9999px;
+    width:640px;
+    background:#FFFFFF;
+    color:#241C15;
+    padding:48px 56px 56px;
+    font-family:'Work Sans', sans-serif;
+  }
+  .print-stamp{
+    position:absolute;
+    top:40px; right:48px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:#C9B89A;
+    border:1.5px solid #C9B89A;
+    padding:5px 10px;
+    border-radius:4px;
+    transform:rotate(6deg);
+  }
+  .print-title{
+    font-family:'Rokkitt', serif;
+    font-size:26px;
+    margin:0 0 4px;
+    color:#3A2A1E;
+  }
+  .print-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:#8A7A63;
+    margin:0 0 18px;
+  }
+  .print-rule{
+    border:none;
+    border-top:2px solid #3A2A1E;
+    margin:0 0 4px;
+  }
+  .print-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+  }
+  .print-table td{
+    padding:9px 4px;
+    font-size:14.5px;
+    border-bottom:1px dotted #D8C9A8;
+  }
+  .print-table td.p-serial{
+    font-family:'IBM Plex Mono', monospace;
+    color:#B4863C;
+    width:40px;
+  }
+  .print-footer{
+    margin-top:20px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:#5C5044;
+    border-top:1px solid #D8C9A8;
+    padding-top:10px;
+  }
+
+  @media print{
+    body *{visibility:hidden;}
+    .print-sheet, .print-sheet *{visibility:visible;}
+    .print-sheet{
+      position:absolute;
+      left:0; top:0;
+      width:100%;
+      padding:24px 32px;
+    }
+  }
+
+  @media (max-width:380px){
+    .item-name, .edit-input{max-width:42%;}
+    .masthead h1{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="masthead">
+    <div class="stamp" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 8Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8V6a4 4 0 0 1 8 0v2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="masthead-text">
+      <p class="eyebrow">Bahi Khata · Stock Register</p>
+      <h1>Kirana Inventory Ledger</h1>
+      <p class="subtitle">Add today's stock, track the count, print anytime.</p>
+    </div>
+  </header>
+
+  <section class="input-card">
+    <form id="add-form">
+      <input id="item-input" type="text" placeholder="Enter item name, e.g. Rice, Sugar, Oil..." autocomplete="off" maxlength="60" />
+      <button type="submit" class="btn btn-primary">+ Add Item</button>
+    </form>
+  </section>
+
+  <section class="list-card" id="list-card">
+    <div class="list-header">
+      <h2>Stock List</h2>
+      <span class="count-badge" id="item-count">0 items</span>
+    </div>
+    <ul class="ledger-list" id="item-list"></ul>
+    <p class="empty-state">No items yet. Add your first one above — Rice, Sugar, Wheat, Oil, Tea Powder...</p>
+  </section>
+
+  <div class="bottom-actions">
+    <button id="print-download-btn" class="btn btn-outline">Print / Download</button>
+    <button id="clear-all-btn" class="btn btn-danger-outline">Clear All</button>
+  </div>
+</div>
+
+<!-- Action sheet: Print vs Download -->
+<div class="overlay hidden" id="action-sheet-overlay">
+  <div class="action-sheet">
+    <h3>Export inventory list</h3>
+    <button id="do-print" class="btn btn-primary full">Print list</button>
+    <button id="do-download" class="btn btn-outline full">Download as image (PNG)</button>
+    <button id="cancel-sheet" class="btn btn-ghost full">Cancel</button>
+  </div>
+</div>
+
+<!-- Confirm clear-all -->
+<div class="overlay hidden" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Clear entire list?</h3>
+    <p>This removes all <span id="confirm-count">0</span> items from your inventory. This can't be undone.</p>
+    <div class="confirm-actions">
+      <button id="confirm-cancel" class="btn btn-ghost">Cancel</button>
+      <button id="confirm-clear" class="btn btn-danger">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden printable / capture sheet -->
+<div class="print-sheet" id="print-sheet">
+  <div class="print-stamp">STOCK LIST</div>
+  <h1 class="print-title">Kirana Store — Inventory List</h1>
+  <p class="print-date" id="print-date"></p>
+  <hr class="print-rule" />
+  <table class="print-table" id="print-table"></table>
+  <p class="print-footer">Total Items: <span id="print-total">0</span></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  const STORAGE_KEY = 'kirana_inventory_items_v1';
+  let items = [];
+
+  const listEl = document.getElementById('item-list');
+  const listCard = document.getElementById('list-card');
+  const countEl = document.getElementById('item-count');
+  const form = document.getElementById('add-form');
+  const input = document.getElementById('item-input');
+
+  const ICONS = {
+    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9" stroke-linecap="round"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18" stroke-linecap="round"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      items = raw ? JSON.parse(raw) : [];
+    }catch(e){ items = []; }
+  }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+  function uid(){
+    return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  }
+
+  function render(){
+    listEl.innerHTML = '';
+    if(items.length === 0){
+      listCard.classList.add('is-empty');
+    } else {
+      listCard.classList.remove('is-empty');
+    }
+    items.forEach((it, idx) => {
+      const li = document.createElement('li');
+      li.className = 'ledger-row';
+      li.dataset.id = it.id;
+
+      const serial = document.createElement('span');
+      serial.className = 'serial';
+      serial.textContent = String(idx+1).padStart(2,'0');
+
+      const name = document.createElement('span');
+      name.className = 'item-name';
+      name.textContent = it.name;
+
+      const leader = document.createElement('span');
+      leader.className = 'leader';
+
+      const actions = document.createElement('span');
+      actions.className = 'row-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn edit';
+      editBtn.innerHTML = ICONS.edit;
+      editBtn.setAttribute('aria-label','Edit item');
+      editBtn.addEventListener('click', () => startEdit(li, it, name, leader, actions));
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'icon-btn delete';
+      delBtn.innerHTML = ICONS.trash;
+      delBtn.setAttribute('aria-label','Delete item');
+      delBtn.addEventListener('click', () => {
+        items = items.filter(x => x.id !== it.id);
+        save(); render();
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(serial);
+      li.appendChild(name);
+      li.appendChild(leader);
+      li.appendChild(actions);
+      listEl.appendChild(li);
+    });
+    countEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
+  }
+
+  function startEdit(li, it, nameEl, leaderEl, actionsEl){
+    const editInput = document.createElement('input');
+    editInput.className = 'edit-input';
+    editInput.type = 'text';
+    editInput.value = it.name;
+    editInput.maxLength = 60;
+    li.replaceChild(editInput, nameEl);
+    editInput.focus();
+    editInput.select();
+
+    function commit(){
+      const val = editInput.value.trim();
+      if(val){ it.name = val; save(); }
+      render();
+    }
+    editInput.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); commit(); }
+      if(e.key === 'Escape'){ render(); }
+    });
+    editInput.addEventListener('blur', commit);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if(!val) return;
+    items.push({ id: uid(), name: val });
+    save();
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  // ---------- Clear all ----------
+  const clearBtn = document.getElementById('clear-all-btn');
+  const confirmOverlay = document.getElementById('confirm-overlay');
+  const confirmCount = document.getElementById('confirm-count');
+  clearBtn.addEventListener('click', () => {
+    if(items.length === 0) return;
+    confirmCount.textContent = items.length;
+    confirmOverlay.classList.remove('hidden');
+  });
+  document.getElementById('confirm-cancel').addEventListener('click', () => confirmOverlay.classList.add('hidden'));
+  document.getElementById('confirm-clear').addEventListener('click', () => {
+    items = [];
+    save(); render();
+    confirmOverlay.classList.add('hidden');
+  });
+
+  // ---------- Print / Download ----------
+  const printDownloadBtn = document.getElementById('print-download-btn');
+  const actionSheetOverlay = document.getElementById('action-sheet-overlay');
+  printDownloadBtn.addEventListener('click', () => {
+    if(items.length === 0){ alert('Add at least one item before printing or downloading.'); return; }
+    actionSheetOverlay.classList.remove('hidden');
+  });
+  document.getElementById('cancel-sheet').addEventListener('click', () => actionSheetOverlay.classList.add('hidden'));
+
+  function buildPrintSheet(){
+    const dateStr = new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('print-date').textContent = 'Date: ' + dateStr;
+    const table = document.getElementById('print-table');
+    table.innerHTML = '';
+    items.forEach((it, idx) => {
+      const tr = document.createElement('tr');
+      const tdS = document.createElement('td');
+      tdS.className = 'p-serial';
+      tdS.textContent = String(idx+1).padStart(2,'0');
+      const tdN = document.createElement('td');
+      tdN.textContent = it.name;
+      tr.appendChild(tdS);
+      tr.appendChild(tdN);
+      table.appendChild(tr);
+    });
+    document.getElementById('print-total').textContent = items.length;
+  }
+
+  document.getElementById('do-print').addEventListener('click', () => {
+    buildPrintSheet();
+    actionSheetOverlay.classList.add('hidden');
+    setTimeout(() => window.print(), 80);
+  });
+
+  document.getElementById('do-download').addEventListener('click', () => {
+    buildPrintSheet();
+    actionSheetOverlay.classList.add('hidden');
+    const sheet = document.getElementById('print-sheet');
+    const originalLeft = sheet.style.left;
+    sheet.style.left = '0px';
+    sheet.style.zIndex = '-1';
+    setTimeout(() => {
+      html2canvas(sheet, { backgroundColor: '#FFFFFF', scale: 2, useCORS: true }).then(canvas => {
+        sheet.style.left = originalLeft;
+        const link = document.createElement('a');
+        const dateForFile = new Date().toISOString().slice(0,10);
+        link.download = 'kirana-inventory-' + dateForFile + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }).catch(() => {
+        sheet.style.left = originalLeft;
+        alert('Could not generate the image. Please try Print instead.');
+      });
+    }, 100);
+  });
+
+  // ---------- Init ----------
+  load();
+  render();
+})();
+</script>
+</body>
+  </html>
