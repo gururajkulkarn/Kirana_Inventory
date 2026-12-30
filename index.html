@@ -1,685 +1,317 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#065f46">
 <title>Kirana Inventory Ledger</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#FAF3E6;
-    --paper-deep:#F1E6D0;
-    --card:#FFFDF8;
-    --ink:#2B2119;
-    --ink-soft:#5C5044;
-    --red:#8C2F39;
-    --red-deep:#6C232B;
-    --gold:#B4863C;
-    --line:#DACBA6;
-    --line-soft:#E8DDC2;
-    --danger:#A2453F;
-    --shadow: 0 1px 2px rgba(43,33,25,0.06), 0 8px 24px -12px rgba(43,33,25,0.25);
-    --radius: 14px;
-  }
+:root{--teal:#0B5D56;--deep:#063F3A;--haldi:#FFC233;--chilli:#D9412B;--rice:#F3F8F4;--white:#fff;--ink:#14302C;--soft:#5B736E;--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.4 Mukta,system-ui,sans-serif;color:var(--ink);background:var(--rice) radial-gradient(#0b5d5618 1.5px,transparent 1.5px) 0 0/22px 22px;min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;transition:transform .2s var(--spring),filter .2s}
+button:active{transform:scale(.92)}
+button:hover{filter:brightness(1.07)}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:2px}
+h1,h2,h3,.count{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15}
+.wrap{max-width:600px;margin:auto;padding:0 16px}
 
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:
-      radial-gradient(circle at 10% 0%, #F5EBD6 0%, transparent 45%),
-      var(--paper);
-    color:var(--ink);
-    font-family:'Work Sans', sans-serif;
-    min-height:100vh;
-    -webkit-font-smoothing:antialiased;
-    padding-bottom:48px;
-  }
+header{background:linear-gradient(150deg,var(--teal),var(--deep));color:#fff;border-radius:0 0 32px 32px;overflow:hidden;box-shadow:0 14px 30px -14px #063f3aaa}
+.awning{display:flex;height:calc(42px + env(safe-area-inset-top));animation:drop .8s var(--spring) both}
+.awning i{flex:1;background:var(--chilli);border-radius:0 0 50px 50px;transform-origin:top;animation:sway 1s ease-out both}
+.awning i:nth-child(even){background:var(--haldi);animation-delay:.12s}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;max-width:600px;margin:auto;padding:22px 20px 26px}
+h1{font-size:clamp(28px,8vw,40px);font-weight:800}
+.head p{opacity:.85;font-size:14px}
+.count{flex:none;min-width:84px;height:84px;padding:0 8px;border-radius:50%;background:var(--haldi);color:var(--deep);display:grid;place-content:center;text-align:center;font-size:30px;font-weight:800;box-shadow:0 0 0 6px #ffffff1f}
+.count small{font:600 12px/1 Mukta,sans-serif}
+.bump{animation:bump .5s var(--spring)}
 
-  .app{
-    max-width:560px;
-    margin:0 auto;
-    padding:20px 16px 8px;
-  }
+.bar{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px;gap:8px}
+h2{font-size:21px}
+.tools{display:flex;gap:8px}
+.chip{padding:8px 14px;border-radius:99px;background:var(--white);font-weight:600;font-size:14px;box-shadow:0 3px 10px #0b5d561f}
+.chip.red{color:var(--chilli)}
 
-  /* ---------- Masthead ---------- */
-  .masthead{
-    display:flex;
-    align-items:center;
-    gap:16px;
-    padding:20px 18px;
-    background:linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    color:#F6E9D8;
-    position:relative;
-    overflow:hidden;
-    margin-bottom:18px;
-  }
-  .masthead::after{
-    content:"";
-    position:absolute;
-    right:-40px; top:-40px;
-    width:150px; height:150px;
-    border:1px solid rgba(246,233,216,0.15);
-    border-radius:50%;
-  }
-  .stamp{
-    flex:0 0 auto;
-    width:60px;height:60px;
-    border-radius:50%;
-    border:2px solid #E9CFA0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:rgba(246,233,216,0.06);
-    transform:rotate(-6deg);
-  }
-  .stamp svg{width:30px;height:30px;stroke:#F0DDBA;}
-  .masthead-text{position:relative; z-index:1;}
-  .eyebrow{
-    margin:0 0 2px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:#E9CFA0;
-  }
-  .masthead h1{
-    margin:0 0 4px;
-    font-family:'Rokkitt', serif;
-    font-weight:700;
-    font-size:22px;
-    letter-spacing:0.01em;
-    color:#FBF1E2;
-  }
-  .masthead .subtitle{
-    margin:0;
-    font-size:12.5px;
-    color:#EAD9C0;
-  }
+ul{list-style:none;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:12px;background:var(--white);padding:10px 8px 10px 10px;border-radius:18px;box-shadow:0 5px 16px -6px #0b5d5640}
+li.new{animation:pop .55s var(--spring)}
+li.out{animation:out .3s ease forwards}
+.jar{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:800 21px 'Baloo 2',sans-serif;background:hsl(var(--h) 80% 90%);color:hsl(var(--h) 65% 28%)}
+.name{flex:1;min-width:0;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.name small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+li input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--teal);background:none;font-size:17px;outline:0}
+.icon{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon.edit{background:#e3f2ee;color:var(--teal)}
+.icon.del{background:#fde9e5;color:var(--chilli)}
+.empty{text-align:center;padding:42px 20px;color:var(--soft);animation:pop .6s var(--spring)}
+.empty b{display:block;font-size:64px;animation:float 2.6s ease-in-out infinite}
+.empty h3{color:var(--ink);font-size:22px}
+[hidden]{display:none!important}
 
-  /* ---------- Input card ---------- */
-  .input-card{
-    background:var(--card);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:14px;
-    margin-bottom:16px;
-    border:1px solid var(--line-soft);
-  }
-  #add-form{
-    display:flex;
-    gap:10px;
-  }
-  #item-input{
-    flex:1;
-    min-width:0;
-    padding:14px 14px;
-    font-size:16px;
-    border:1.5px solid var(--line);
-    border-radius:10px;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'Work Sans', sans-serif;
-  }
-  #item-input:focus{
-    outline:none;
-    border-color:var(--red);
-    box-shadow:0 0 0 3px rgba(140,47,57,0.12);
-  }
-  #item-input::placeholder{color:#A69885;}
+#form{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(568px,calc(100% - 24px));display:flex;gap:8px;padding:8px;background:#ffffffe0;backdrop-filter:blur(14px);border-radius:24px;box-shadow:0 12px 36px -8px #063f3a66;z-index:5}
+#input{flex:1;min-width:0;border:2px solid transparent;border-radius:17px;background:var(--rice);padding:12px 14px;outline:0;transition:border-color .2s,box-shadow .2s}
+#input:focus{border-color:var(--teal);box-shadow:0 0 0 4px #0b5d5622}
+.primary{background:var(--teal);color:#fff;border-radius:17px;padding:12px 22px;font-weight:600}
+.shake{animation:shake .4s}
 
-  /* ---------- Buttons ---------- */
-  .btn{
-    font-family:'Work Sans', sans-serif;
-    font-weight:600;
-    font-size:14.5px;
-    border-radius:10px;
-    border:1.5px solid transparent;
-    padding:12px 16px;
-    cursor:pointer;
-    transition:transform .08s ease, background .15s ease, box-shadow .15s ease;
-    white-space:nowrap;
-  }
-  .btn:active{transform:scale(0.97);}
-  .btn-primary{
-    background:var(--red);
-    color:#FBF1E2;
-  }
-  .btn-primary:hover{background:var(--red-deep);}
-  .btn-outline{
-    background:transparent;
-    color:var(--red);
-    border-color:var(--red);
-  }
-  .btn-outline:hover{background:rgba(140,47,57,0.06);}
-  .btn-danger-outline{
-    background:transparent;
-    color:var(--danger);
-    border-color:var(--danger);
-  }
-  .btn-danger-outline:hover{background:rgba(162,69,63,0.08);}
-  .btn-danger{
-    background:var(--danger);
-    color:#FBF1E2;
-  }
-  .btn-ghost{
-    background:transparent;
-    color:var(--ink-soft);
-    border-color:var(--line);
-  }
-  .btn.full{width:100%; margin-top:8px;}
+dialog{margin:auto auto 0;width:min(600px,100%);max-width:100%;border:0;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));color:var(--ink);background:#fff}
+dialog[open]{animation:up .4s var(--spring)}
+dialog::backdrop{background:#04201dab;backdrop-filter:blur(4px)}
+dialog h3{font-size:22px;margin-bottom:6px}
+dialog button{display:block;width:100%;margin-top:10px;padding:13px;border-radius:16px;font-weight:600;background:#eaf2ef}
+dialog .primary{background:var(--teal)}
+dialog .danger{background:var(--chilli);color:#fff}
+#toast{position:fixed;left:50%;bottom:105px;translate:-50% 20px;background:var(--ink);color:#fff;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.35s var(--spring);white-space:nowrap;z-index:6}
+#toast.show{opacity:1;translate:-50% 0}
 
-  /* ---------- List card ---------- */
-  .list-card{
-    background:
-      repeating-linear-gradient(var(--card) 0px, var(--card) 43px, var(--line-soft) 44px);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:6px 16px 10px;
-    border:1px solid var(--line-soft);
-    margin-bottom:16px;
-  }
-  .list-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:12px 2px 8px;
-  }
-  .list-header h2{
-    margin:0;
-    font-family:'Rokkitt', serif;
-    font-size:16px;
-    font-weight:600;
-    color:var(--ink);
-  }
-  .count-badge{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11.5px;
-    color:var(--red-deep);
-    background:#F1DEC7;
-    border:1px solid #E4C79E;
-    padding:3px 9px;
-    border-radius:999px;
-  }
+#sheet{position:fixed;left:-9999px;top:0;width:640px;background:#fff;color:var(--ink);padding:44px}
+#sheet table{width:100%;border-collapse:collapse;margin:18px 0}
+#sheet td{padding:10px 4px;border-bottom:1px dashed #b7ccc6;overflow-wrap:anywhere}
+#sheet td:first-child{width:48px;color:var(--teal);font-weight:600}
 
-  .ledger-list{
-    list-style:none;
-    margin:0;
-    padding:0;
-  }
-  .ledger-row{
-    display:flex;
-    align-items:center;
-    height:44px;
-    gap:6px;
-  }
-  .serial{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12.5px;
-    color:var(--gold);
-    width:26px;
-    flex:0 0 auto;
-  }
-  .item-name{
-    font-size:15px;
-    color:var(--ink);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    max-width:52%;
-  }
-  .edit-input{
-    font-size:15px;
-    font-family:'Work Sans', sans-serif;
-    border:none;
-    border-bottom:1.5px solid var(--red);
-    background:transparent;
-    color:var(--ink);
-    padding:2px 2px;
-    max-width:52%;
-  }
-  .edit-input:focus{outline:none;}
-  .leader{
-    flex:1;
-    border-bottom:1px dotted var(--line);
-    height:1px;
-    margin:0 4px;
-    align-self:center;
-  }
-  .row-actions{
-    display:flex;
-    gap:2px;
-    flex:0 0 auto;
-  }
-  .icon-btn{
-    background:none;
-    border:none;
-    cursor:pointer;
-    padding:8px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:8px;
-    color:var(--ink-soft);
-  }
-  .icon-btn:hover{background:var(--paper-deep);}
-  .icon-btn.delete:hover{color:var(--danger); background:rgba(162,69,63,0.1);}
-  .icon-btn.edit:hover{color:var(--red); background:rgba(140,47,57,0.08);}
-  .icon-btn svg{width:16px;height:16px;stroke:currentColor; fill:none; stroke-width:1.8;}
-
-  .empty-state{
-    display:none;
-    text-align:center;
-    color:var(--ink-soft);
-    font-size:13.5px;
-    padding:24px 12px 18px;
-    line-height:1.5;
-  }
-  .list-card.is-empty .empty-state{display:block;}
-  .list-card.is-empty .list-header{display:none;}
-  .list-card.is-empty{background:var(--card);}
-
-  /* ---------- Bottom actions ---------- */
-  .bottom-actions{
-    display:flex;
-    gap:10px;
-  }
-  .bottom-actions .btn{flex:1;}
-
-  /* ---------- Overlays ---------- */
-  .overlay{
-    position:fixed; inset:0;
-    background:rgba(43,33,25,0.45);
-    display:flex;
-    align-items:flex-end;
-    justify-content:center;
-    z-index:50;
-    padding:0;
-  }
-  .overlay.hidden{display:none;}
-  .action-sheet{
-    background:var(--card);
-    width:100%;
-    max-width:560px;
-    border-radius:18px 18px 0 0;
-    padding:20px 18px 24px;
-    box-shadow:0 -8px 24px rgba(43,33,25,0.2);
-  }
-  .action-sheet h3{
-    margin:0 0 14px;
-    font-family:'Rokkitt', serif;
-    font-size:17px;
-    color:var(--ink);
-  }
-  .confirm-box{
-    background:var(--card);
-    width:calc(100% - 40px);
-    max-width:400px;
-    margin:auto;
-    border-radius:16px;
-    padding:20px;
-    box-shadow:0 12px 30px rgba(43,33,25,0.3);
-  }
-  .overlay:has(.confirm-box){align-items:center;}
-  .confirm-box h3{
-    margin:0 0 8px;
-    font-family:'Rokkitt', serif;
-    font-size:17px;
-  }
-  .confirm-box p{
-    margin:0 0 16px;
-    font-size:13.5px;
-    color:var(--ink-soft);
-  }
-  .confirm-actions{
-    display:flex;
-    gap:10px;
-    justify-content:flex-end;
-  }
-
-  /* ---------- Printable sheet (offscreen; shown only for capture / print) ---------- */
-  .print-sheet{
-    position:fixed;
-    top:0; left:-9999px;
-    width:640px;
-    background:#FFFFFF;
-    color:#241C15;
-    padding:48px 56px 56px;
-    font-family:'Work Sans', sans-serif;
-  }
-  .print-stamp{
-    position:absolute;
-    top:40px; right:48px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:0.18em;
-    color:#C9B89A;
-    border:1.5px solid #C9B89A;
-    padding:5px 10px;
-    border-radius:4px;
-    transform:rotate(6deg);
-  }
-  .print-title{
-    font-family:'Rokkitt', serif;
-    font-size:26px;
-    margin:0 0 4px;
-    color:#3A2A1E;
-  }
-  .print-date{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12.5px;
-    color:#8A7A63;
-    margin:0 0 18px;
-  }
-  .print-rule{
-    border:none;
-    border-top:2px solid #3A2A1E;
-    margin:0 0 4px;
-  }
-  .print-table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:8px;
-  }
-  .print-table td{
-    padding:9px 4px;
-    font-size:14.5px;
-    border-bottom:1px dotted #D8C9A8;
-  }
-  .print-table td.p-serial{
-    font-family:'IBM Plex Mono', monospace;
-    color:#B4863C;
-    width:40px;
-  }
-  .print-footer{
-    margin-top:20px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12.5px;
-    color:#5C5044;
-    border-top:1px solid #D8C9A8;
-    padding-top:10px;
-  }
-
-  @media print{
-    body *{visibility:hidden;}
-    .print-sheet, .print-sheet *{visibility:visible;}
-    .print-sheet{
-      position:absolute;
-      left:0; top:0;
-      width:100%;
-      padding:24px 32px;
-    }
-  }
-
-  @media (max-width:380px){
-    .item-name, .edit-input{max-width:42%;}
-    .masthead h1{font-size:19px;}
-  }
+@keyframes drop{from{transform:translateY(-100%)}}
+@keyframes sway{0%{transform:scaleY(.4)}60%{transform:scaleY(1.15)}}
+@keyframes bump{40%{transform:scale(1.2) rotate(-8deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes out{to{opacity:0;transform:translateX(110%) rotate(4deg)}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes float{50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes shake{25%,75%{margin-left:-7px}50%{margin-left:7px}}
+/* 3D layer */
+ul{perspective:900px;gap:16px}
+li{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s;background:linear-gradient(165deg,#fff 55%,#edf5f1);box-shadow:inset 0 1px 0 #fff,0 5px 0 #c3d9d1,0 16px 22px -10px #063f3a66}
+.jar{transform:translateZ(24px);border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 6%,hsl(var(--h) 85% 85%) 30%,hsl(var(--h) 60% 66%));box-shadow:inset -4px -5px 9px #0002,0 7px 10px -3px #0005}
+li .icon{transform:translateZ(14px)}
+li .icon:active{transform:translateZ(2px) scale(.94)}
+.primary,.chip,.icon,dialog button{box-shadow:inset 0 1px 0 #fff6,0 4px 0 #0003,0 8px 14px -6px #0006}
+.primary:active,.chip:active,dialog button:active{transform:translateY(4px);box-shadow:inset 0 2px 4px #0003,0 0 0 #0003}
+header{box-shadow:0 7px 0 #042d29,0 24px 32px -14px #063f3acc}
+.awning{filter:drop-shadow(0 8px 5px #0006)}
+.awning i{background-image:linear-gradient(90deg,#0003,#fff5 45%,#0003)}
+h1{text-shadow:0 1px 0 #0a4c46,0 2px 0 #08443f,0 3px 0 #063a35,0 8px 14px #0007}
+.count{background:radial-gradient(circle at 32% 26%,#fff3c4,#ffc233 45%,#d99100);box-shadow:inset 0 -5px 8px #0003,0 6px 0 #a86f00,0 14px 18px -5px #0008}
+.bump{animation:flip .7s var(--spring)}
+li.new{animation:land .7s cubic-bezier(.3,1.3,.5,1)}
+li.out{animation:fall .3s ease-in forwards}
+dialog[open]{animation:rise .45s var(--spring)}
+#form{box-shadow:inset 0 1px 0 #fff,0 6px 0 #b9d2c9,0 18px 36px -8px #063f3a88}
+#input{box-shadow:inset 0 3px 7px #063f3a22}
+@keyframes flip{from{transform:perspective(400px) rotateY(-360deg)}}
+@keyframes land{from{opacity:0;transform:translate3d(0,-60px,160px) rotateX(-55deg)}}
+@keyframes fall{to{opacity:0;transform:translate3d(30%,30px,-200px) rotateX(60deg) rotateZ(12deg)}}
+@keyframes rise{from{transform:perspective(800px) translateY(100%) rotateX(-35deg)}}
+/* dark multicolour theme */
+:root{color-scheme:dark;--teal:#a3e635;--haldi:#fbbf24;--chilli:#fb6a1e;--rice:#06140f;--white:#133026;--ink:#effdf4;--soft:#9dc2b0}
+body{background:var(--rice) radial-gradient(circle at 0 35%,#10b98140,transparent 45%),radial-gradient(circle at 100% 75%,#ea580c2e,transparent 45%);background-color:var(--rice);background-attachment:fixed}
+header{background:linear-gradient(135deg,#065f46,#14532d 55%,#7c2d12);box-shadow:0 7px 0 #021c12,0 24px 32px -14px #000}
+.awning i{background-color:#fb6a1e}
+.awning i:nth-child(3n+2){background-color:#fbbf24}
+.awning i:nth-child(3n){background-color:#a3e635}
+h1{text-shadow:0 1px 0 #064e3b,0 2px 0 #053f30,0 3px 0 #033024,0 8px 14px #000a}
+h2{color:#bef264}
+li{background:linear-gradient(150deg,hsl(var(--h) 45% 24%),#0e251c 70%);box-shadow:inset 0 1px 0 #fff2,inset 4px 0 0 hsl(var(--h) 90% 62%),0 5px 0 #010806,0 16px 22px -10px #000}
+.icon.edit{background:#365314;color:#bef264}
+.icon.del{background:#7c2d12;color:#fdba74}
+.chip.red{color:#fdba74}
+.primary,dialog .primary{background:linear-gradient(135deg,#c2410c,#b45309);color:#fff}
+dialog{background:#0e251c}
+dialog button{background:#1c4034}
+dialog .danger{background:#b91c1c}
+#form{background:#0e251cee;box-shadow:inset 0 1px 0 #fff2,0 6px 0 #010806,0 18px 36px -8px #000}
+#input::placeholder{color:#86ab99}
+#toast{background:#fbbf24;color:#1c1300}
+#sheet{color:#14302c;color-scheme:light}
+#sheet td:first-child{color:#047857}
+/* selectable colour themes: background, panel, head1, head2, button1, button2, accent */
+body{--bg:#06140f;--panel:#0e251c;--h1:#065f46;--h2c:#7c2d12;--b1:#c2410c;--b2:#b45309;--acc:#bef264;background:var(--bg) radial-gradient(circle at 0 35%,var(--h1),transparent 45%) fixed}
+body[data-theme=blue]{--bg:#050b1f;--panel:#0f1a3a;--h1:#1d4ed8;--h2c:#0e7490;--b1:#1d4ed8;--b2:#0e7490;--acc:#7dd3fc}
+body[data-theme=red]{--bg:#120506;--panel:#2a0d11;--h1:#b91c1c;--h2c:#78350f;--b1:#dc2626;--b2:#b45309;--acc:#fcd34d}
+body[data-theme=purple]{--bg:#0d0b1e;--panel:#1b1836;--h1:#5b21b6;--h2c:#9d174d;--b1:#7c3aed;--b2:#db2777;--acc:#67e8f9}
+body[data-theme=black]{--bg:#000;--panel:#171717;--h1:#262626;--h2c:#0a0a0a;--b1:#a16207;--b2:#854d0e;--acc:#fde047}
+header{background:linear-gradient(135deg,var(--h1),var(--h2c));box-shadow:0 7px 0 var(--panel),0 24px 32px -14px #000}
+h1{text-shadow:0 3px 0 #0006,0 8px 14px #000a}
+h2{color:var(--acc)}
+li{background:linear-gradient(150deg,hsl(var(--h) 45% 24%),var(--panel) 70%)}
+dialog,#form{background:var(--panel)}
+.primary,dialog .primary{background:linear-gradient(135deg,var(--b1),var(--b2))}
+dialog button,#input,.chip{background-color:var(--panel)}
+#input{background-color:var(--bg)}
+.themes{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
+.themes button{width:36px;height:36px;border-radius:50%;border:2px solid #fff8;box-shadow:0 4px 0 #0007}
+.themes button[aria-pressed=true]{border:4px solid #fff;transform:scale(1.2)}
+/* colourful printout and image */
+#sheet{background:#fffaf0;padding:28px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet .banner{background:linear-gradient(135deg,var(--b1),var(--h2c));color:#fff;border-radius:20px;padding:22px 26px}
+#sheet h1{font-size:32px;text-shadow:none}
+#sheet table{border-collapse:separate;border-spacing:0 8px;margin:10px 0}
+#sheet tr{break-inside:avoid}
+#sheet td{border:0;padding:11px 14px;font-size:18px;font-weight:600;color:#14302c;background:hsl(var(--h) 90% 90%)}
+#sheet td:first-child{width:62px;text-align:center;color:#fff;background:hsl(var(--h) 70% 38%);border-radius:12px 0 0 12px}
+#sheet td:last-child{border-radius:0 12px 12px 0}
+#total{display:block;text-align:center;background:linear-gradient(135deg,var(--b1),var(--h2c));color:#fff;border-radius:14px;padding:12px;font-size:19px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+@media print{body{background:#fff!important;padding:0;min-height:0}body>:not(#sheet){display:none!important}#sheet{position:static;width:100%;padding:0}}
 </style>
 </head>
 <body>
-
-<div class="app">
-  <header class="masthead">
-    <div class="stamp" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 8Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8V6a4 4 0 0 1 8 0v2" stroke-linecap="round"/></svg>
-    </div>
-    <div class="masthead-text">
-      <p class="eyebrow">Bahi Khata · Stock Register</p>
-      <h1>Kirana Inventory Ledger</h1>
-      <p class="subtitle">Add today's stock, track the count, print anytime.</p>
-    </div>
-  </header>
-
-  <section class="input-card">
-    <form id="add-form">
-      <input id="item-input" type="text" placeholder="Enter item name, e.g. Rice, Sugar, Oil..." autocomplete="off" maxlength="60" />
-      <button type="submit" class="btn btn-primary">+ Add Item</button>
-    </form>
-  </section>
-
-  <section class="list-card" id="list-card">
-    <div class="list-header">
-      <h2>Stock List</h2>
-      <span class="count-badge" id="item-count">0 items</span>
-    </div>
-    <ul class="ledger-list" id="item-list"></ul>
-    <p class="empty-state">No items yet. Add your first one above — Rice, Sugar, Wheat, Oil, Tea Powder...</p>
-  </section>
-
-  <div class="bottom-actions">
-    <button id="print-download-btn" class="btn btn-outline">Print / Download</button>
-    <button id="clear-all-btn" class="btn btn-danger-outline">Clear All</button>
+<header>
+  <div class="awning" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="head">
+    <div><h1>Kirana Inventory Ledger</h1><p>Add today’s stock and print anytime.</p></div>
+    <div class="count" id="count" aria-live="polite"></div>
   </div>
-</div>
+</header>
 
-<!-- Action sheet: Print vs Download -->
-<div class="overlay hidden" id="action-sheet-overlay">
-  <div class="action-sheet">
-    <h3>Export inventory list</h3>
-    <button id="do-print" class="btn btn-primary full">Print list</button>
-    <button id="do-download" class="btn btn-outline full">Download as image (PNG)</button>
-    <button id="cancel-sheet" class="btn btn-ghost full">Cancel</button>
+<main class="wrap">
+  <div class="bar">
+    <h2>Stock list</h2>
+    <div class="tools"><button class="chip" id="mute" aria-label="Mute sounds" aria-pressed="false">🔊</button><button class="chip" id="export">Print / Save</button><button class="chip red" id="clear">Clear all</button></div>
   </div>
-</div>
-
-<!-- Confirm clear-all -->
-<div class="overlay hidden" id="confirm-overlay">
-  <div class="confirm-box">
-    <h3>Clear entire list?</h3>
-    <p>This removes all <span id="confirm-count">0</span> items from your inventory. This can't be undone.</p>
-    <div class="confirm-actions">
-      <button id="confirm-cancel" class="btn btn-ghost">Cancel</button>
-      <button id="confirm-clear" class="btn btn-danger">Clear All</button>
-    </div>
+  <div class="themes" id="themes" aria-label="Colour theme">
+    <button data-t="green" aria-label="Green" style="background:#059669"></button>
+    <button data-t="blue" aria-label="Blue" style="background:#2563eb"></button>
+    <button data-t="red" aria-label="Red" style="background:#dc2626"></button>
+    <button data-t="purple" aria-label="Purple" style="background:#7c3aed"></button>
+    <button data-t="black" aria-label="Black and gold" style="background:linear-gradient(135deg,#000 50%,#fde047 50%)"></button>
   </div>
-</div>
+  <ul id="list"></ul>
+  <div class="empty" id="empty"><b aria-hidden="true">🛒</b><h3>Your shelves are empty</h3><p>Type an item below, such as rice, sugar or oil.</p></div>
+</main>
 
-<!-- Hidden printable / capture sheet -->
-<div class="print-sheet" id="print-sheet">
-  <div class="print-stamp">STOCK LIST</div>
-  <h1 class="print-title">Kirana Store — Inventory List</h1>
-  <p class="print-date" id="print-date"></p>
-  <hr class="print-rule" />
-  <table class="print-table" id="print-table"></table>
-  <p class="print-footer">Total Items: <span id="print-total">0</span></p>
-</div>
+<form id="form"><input id="input" placeholder="Item name, e.g. Rice" aria-label="Item name" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="primary">Add item</button></form>
+<div id="toast" role="status"></div>
+
+<dialog id="exportBox">
+  <h3>Export your list</h3>
+  <button class="primary" id="print">Print list</button>
+  <button id="download">Download as image (PNG)</button>
+  <button data-close>Cancel</button>
+</dialog>
+<dialog id="clearBox">
+  <h3>Clear the whole list?</h3>
+  <p>All items (<span id="n"></span>) will be removed. You can’t undo this.</p>
+  <button class="danger" id="yes">Clear all</button>
+  <button data-close>Cancel</button>
+</dialog>
+
+<div id="sheet"><div class="banner"><h1>🛒 Kirana Store: Inventory List</h1><p id="date"></p></div><table id="table"></table><b id="total"></b></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-(function(){
-  const STORAGE_KEY = 'kirana_inventory_items_v1';
-  let items = [];
+const KEY='kirana_inventory_items_v1', $=id=>document.getElementById(id);
+let items=[], timer;
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 
-  const listEl = document.getElementById('item-list');
-  const listCard = document.getElementById('list-card');
-  const countEl = document.getElementById('item-count');
-  const form = document.getElementById('add-form');
-  const input = document.getElementById('item-input');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){toast('Could not save on this device')}};
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!=null)e.textContent=text;return e}
+function button(cls,label,path,fn){const b=el('button','icon '+cls);b.type='button';b.ariaLabel=label;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=fn;return b}
 
-  const ICONS = {
-    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9" stroke-linecap="round"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18" stroke-linecap="round"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  };
+function render(newId){
+  $('list').replaceChildren(...items.map((it,i)=>{
+    const li=el('li',it.id===newId?'new':''), jar=el('span','jar',[...it.name][0].toUpperCase()), name=el('span','name',it.name);
+    li.style.setProperty('--h',[...it.name.toLowerCase()].reduce((a,c)=>a+c.codePointAt(0)*37,0)%360);
+    name.append(el('small','','Item '+(i+1)));
+    li.append(jar,name,
+      button('edit','Edit '+it.name,'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',()=>edit(li,it,name)),
+      button('del','Delete '+it.name,'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',()=>{
+        li.classList.add('out');sound('delete');
+        setTimeout(()=>{items=items.filter(x=>x.id!==it.id);save();render();bump();toast('Item deleted')},300);
+      }));
+    return li;
+  }));
+  $('empty').hidden=items.length>0;
+  $('count').replaceChildren(String(items.length),el('small','',items.length===1?'item':'items'));
+}
+function bump(){const c=$('count');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+function edit(li,it,name){
+  const inp=el('input');inp.value=it.name;inp.maxLength=60;inp.ariaLabel='Edit item name';
+  name.replaceWith(inp);inp.focus();inp.select();
+  let done=false;
+  const finish=keep=>{if(done)return;done=true;const v=inp.value.trim();if(keep&&v&&v!==it.name){it.name=v;save();toast('Item updated')}setTimeout(render,150)};
+  inp.onblur=()=>finish(true);
+  inp.onkeydown=e=>{if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false)};
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('input').value.trim();
+  if(!name){const f=$('input');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');f.focus();return}
+  const id='id_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  items.push({id,name});save();$('input').value='';render(id);bump();sound('add');toast('Item added');
+  $('list').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
+};
 
-  function load(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      items = raw ? JSON.parse(raw) : [];
-    }catch(e){ items = []; }
-  }
-  function save(){
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }
-  function uid(){
-    return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
-  }
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('export').onclick=()=>items.length?$('exportBox').showModal():toast('Add an item first');
+$('clear').onclick=()=>{if(!items.length)return toast('The list is already empty');$('n').textContent=items.length;$('clearBox').showModal()};
+$('yes').onclick=()=>{items=[];sound('delete');save();render();bump();$('clearBox').close();toast('List cleared')};
 
-  function render(){
-    listEl.innerHTML = '';
-    if(items.length === 0){
-      listCard.classList.add('is-empty');
-    } else {
-      listCard.classList.remove('is-empty');
-    }
-    items.forEach((it, idx) => {
-      const li = document.createElement('li');
-      li.className = 'ledger-row';
-      li.dataset.id = it.id;
-
-      const serial = document.createElement('span');
-      serial.className = 'serial';
-      serial.textContent = String(idx+1).padStart(2,'0');
-
-      const name = document.createElement('span');
-      name.className = 'item-name';
-      name.textContent = it.name;
-
-      const leader = document.createElement('span');
-      leader.className = 'leader';
-
-      const actions = document.createElement('span');
-      actions.className = 'row-actions';
-
-      const editBtn = document.createElement('button');
-      editBtn.className = 'icon-btn edit';
-      editBtn.innerHTML = ICONS.edit;
-      editBtn.setAttribute('aria-label','Edit item');
-      editBtn.addEventListener('click', () => startEdit(li, it, name, leader, actions));
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'icon-btn delete';
-      delBtn.innerHTML = ICONS.trash;
-      delBtn.setAttribute('aria-label','Delete item');
-      delBtn.addEventListener('click', () => {
-        items = items.filter(x => x.id !== it.id);
-        save(); render();
-      });
-
-      actions.appendChild(editBtn);
-      actions.appendChild(delBtn);
-
-      li.appendChild(serial);
-      li.appendChild(name);
-      li.appendChild(leader);
-      li.appendChild(actions);
-      listEl.appendChild(li);
-    });
-    countEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
-  }
-
-  function startEdit(li, it, nameEl, leaderEl, actionsEl){
-    const editInput = document.createElement('input');
-    editInput.className = 'edit-input';
-    editInput.type = 'text';
-    editInput.value = it.name;
-    editInput.maxLength = 60;
-    li.replaceChild(editInput, nameEl);
-    editInput.focus();
-    editInput.select();
-
-    function commit(){
-      const val = editInput.value.trim();
-      if(val){ it.name = val; save(); }
-      render();
-    }
-    editInput.addEventListener('keydown', (e) => {
-      if(e.key === 'Enter'){ e.preventDefault(); commit(); }
-      if(e.key === 'Escape'){ render(); }
-    });
-    editInput.addEventListener('blur', commit);
-  }
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = input.value.trim();
-    if(!val) return;
-    items.push({ id: uid(), name: val });
-    save();
-    input.value = '';
-    render();
-    input.focus();
-  });
-
-  // ---------- Clear all ----------
-  const clearBtn = document.getElementById('clear-all-btn');
-  const confirmOverlay = document.getElementById('confirm-overlay');
-  const confirmCount = document.getElementById('confirm-count');
-  clearBtn.addEventListener('click', () => {
-    if(items.length === 0) return;
-    confirmCount.textContent = items.length;
-    confirmOverlay.classList.remove('hidden');
-  });
-  document.getElementById('confirm-cancel').addEventListener('click', () => confirmOverlay.classList.add('hidden'));
-  document.getElementById('confirm-clear').addEventListener('click', () => {
-    items = [];
-    save(); render();
-    confirmOverlay.classList.add('hidden');
-  });
-
-  // ---------- Print / Download ----------
-  const printDownloadBtn = document.getElementById('print-download-btn');
-  const actionSheetOverlay = document.getElementById('action-sheet-overlay');
-  printDownloadBtn.addEventListener('click', () => {
-    if(items.length === 0){ alert('Add at least one item before printing or downloading.'); return; }
-    actionSheetOverlay.classList.remove('hidden');
-  });
-  document.getElementById('cancel-sheet').addEventListener('click', () => actionSheetOverlay.classList.add('hidden'));
-
-  function buildPrintSheet(){
-    const dateStr = new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
-    document.getElementById('print-date').textContent = 'Date: ' + dateStr;
-    const table = document.getElementById('print-table');
-    table.innerHTML = '';
-    items.forEach((it, idx) => {
-      const tr = document.createElement('tr');
-      const tdS = document.createElement('td');
-      tdS.className = 'p-serial';
-      tdS.textContent = String(idx+1).padStart(2,'0');
-      const tdN = document.createElement('td');
-      tdN.textContent = it.name;
-      tr.appendChild(tdS);
-      tr.appendChild(tdN);
-      table.appendChild(tr);
-    });
-    document.getElementById('print-total').textContent = items.length;
-  }
-
-  document.getElementById('do-print').addEventListener('click', () => {
-    buildPrintSheet();
-    actionSheetOverlay.classList.add('hidden');
-    setTimeout(() => window.print(), 80);
-  });
-
-  document.getElementById('do-download').addEventListener('click', () => {
-    buildPrintSheet();
-    actionSheetOverlay.classList.add('hidden');
-    const sheet = document.getElementById('print-sheet');
-    const originalLeft = sheet.style.left;
-    sheet.style.left = '0px';
-    sheet.style.zIndex = '-1';
-    setTimeout(() => {
-      html2canvas(sheet, { backgroundColor: '#FFFFFF', scale: 2, useCORS: true }).then(canvas => {
-        sheet.style.left = originalLeft;
-        const link = document.createElement('a');
-        const dateForFile = new Date().toISOString().slice(0,10);
-        link.download = 'kirana-inventory-' + dateForFile + '.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      }).catch(() => {
-        sheet.style.left = originalLeft;
-        alert('Could not generate the image. Please try Print instead.');
-      });
-    }, 100);
-  });
-
-  // ---------- Init ----------
-  load();
-  render();
-})();
+function build(){
+  $('date').textContent='Date: '+new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  $('table').replaceChildren(...items.map((it,i)=>{const tr=el('tr');tr.style.setProperty('--h',(i*47+10)%360);tr.append(el('td','',i+1),el('td','',it.name));return tr}));
+  $('total').textContent='Total items: '+items.length;
+  $('exportBox').close();
+}
+addEventListener('beforeprint',build);
+$('print').onclick=()=>{build();sound('print');setTimeout(()=>print(),800)};
+$('download').onclick=async()=>{
+  build();sound('print');
+  try{
+    const canvas=await html2canvas($('sheet'),{backgroundColor:'#fff',scale:2});
+    const a=el('a');a.href=canvas.toDataURL('image/png');
+    a.download='kirana-inventory-'+new Date().toLocaleDateString('en-CA')+'.png';a.click();
+    toast('Image downloaded');
+  }catch(e){toast('Image failed. Try Print list.')}
+};
+// 3D tilt: cards lean toward the finger or mouse
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let tilted;
+function flat(){if(tilted){tilted.style.removeProperty('--rx');tilted.style.removeProperty('--ry');tilted=null}}
+function tilt(e){
+  const li=e.target.closest('li');
+  if(li!==tilted)flat();
+  if(!li||still.matches||e.target.closest('button,input'))return;
+  const r=li.getBoundingClientRect();
+  li.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg');
+  li.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*18+'deg');
+  tilted=li;
+}
+['pointerdown','pointermove'].forEach(t=>$('list').addEventListener(t,tilt));
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('list').addEventListener(t,flat));
+// sound effects, generated with Web Audio
+let audio, muted=false;
+function tone(freq,end,at,len,type,vol=.18){
+  const t=audio.currentTime+at, o=audio.createOscillator(), g=audio.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+len);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len);
+}
+function sound(kind){
+  if(muted)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    audio.resume();
+    if(kind==='add'){tone(660,680,0,.12,'sine');tone(990,1320,.09,.22,'sine')}
+    if(kind==='delete')tone(420,70,0,.3,'sawtooth',.12);
+    if(kind==='print'){for(let i=0;i<8;i++)tone(i%2?1500:1100,900,i*.06,.04,'square',.06);tone(1760,1760,.5,.18,'sine')}
+  }catch(e){}
+}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';$('mute').ariaPressed=muted;sound('add')};
+// colour theme picker, remembered on this device
+function theme(t){
+  document.body.dataset.theme=t;
+  document.querySelectorAll('[data-t]').forEach(b=>b.ariaPressed=b.dataset.t===t);
+  try{localStorage.setItem('kirana_theme',t)}catch(e){}
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>theme(b.dataset.t));
+let saved;try{saved=localStorage.getItem('kirana_theme')}catch(e){}
+theme(saved||'green');
+render();
 </script>
 </body>
-  </html>
+</html>
